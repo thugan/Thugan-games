@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="Thugan Games — ігрове лобі. Нові пригоди скоро з'являться тут.">
+  <title>Thugan Games — ігрове лобі</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10110f; --panel: #191a17; --ink: #f4f1e9; --muted: #aaa99f;
+      --line: rgba(244, 241, 233, .12); --lime: #c7f36b; --orange: #ff754a; --violet: #a98cff;
+      --display: "Arial Black", "Trebuchet MS", sans-serif;
+      --body: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(ellipse at 82% 2%, rgba(143, 112, 255, .12), transparent 34rem),
+        radial-gradient(ellipse at 10% 85%, rgba(199, 243, 107, .06), transparent 28rem), var(--bg);
+      font-family: var(--body);
+    }
+    button, input { font: inherit; } button { color: inherit; }
+    .page-wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; color: #171912; background: var(--lime); box-shadow: 0 0 34px rgba(199, 243, 107, .2); }
+    .brand-mark svg { width: 25px; height: 25px; }
+    .brand-copy { display: grid; gap: 1px; }
+    .brand-name { font: 900 17px/1 var(--display); letter-spacing: .035em; }
+    .brand-kicker { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .21em; }
+
+    .auth-view { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr); align-items: center; gap: clamp(42px, 8vw, 112px); padding: 52px max(24px, calc((100vw - 1160px) / 2)); }
+    .auth-story { position: relative; max-width: 580px; }
+    .auth-story .brand { margin-bottom: clamp(60px, 11vh, 108px); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px; color: var(--lime); font-size: 12px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: currentColor; content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    .auth-story h1 { max-width: 590px; margin-bottom: 22px; font: 900 clamp(46px, 6.2vw, 78px)/.99 var(--display); letter-spacing: -.065em; }
+    .auth-story h1 span { color: var(--lime); }
+    .story-copy { max-width: 430px; color: #b4b2a8; font-size: 17px; line-height: 1.65; }
+    .story-note { display: flex; align-items: center; gap: 12px; margin-top: 44px; color: var(--muted); font-size: 13px; }
+    .note-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 14px rgba(255, 117, 74, .8); }
+    .orbit-art { position: absolute; z-index: -1; top: 28%; right: -4%; width: min(36vw, 390px); aspect-ratio: 1; border: 1px solid rgba(244, 241, 233, .08); border-radius: 50%; background: radial-gradient(circle at 50% 50%, rgba(169, 140, 255, .15), transparent 62%); pointer-events: none; }
+    .orbit-art::before, .orbit-art::after { position: absolute; inset: 12%; border: 1px solid rgba(244, 241, 233, .09); border-radius: 50%; content: ""; transform: rotate(-28deg) scaleY(.55); }
+    .orbit-art::after { transform: rotate(58deg) scaleY(.55); }
+    .orbit-spark { position: absolute; top: 19%; right: 12%; width: 14px; height: 14px; border-radius: 4px; background: var(--lime); box-shadow: 0 0 34px var(--lime); transform: rotate(45deg); }
+    .auth-card { width: 100%; max-width: 440px; justify-self: end; padding: clamp(26px, 4vw, 38px); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(150deg, rgba(34, 35, 31, .96), rgba(22, 23, 20, .96)); box-shadow: 0 26px 90px rgba(0, 0, 0, .34); }
+    .auth-card h2 { margin-bottom: 8px; font: 800 28px/1.1 var(--display); letter-spacing: -.04em; }
+    .auth-description { margin-bottom: 26px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; border: 1px solid rgba(255, 255, 255, .04); border-radius: 12px; background: #11120f; }
+    .auth-tab { min-height: 42px; border: 0; border-radius: 9px; color: #97968d; background: transparent; cursor: pointer; font-size: 14px; font-weight: 700; transition: background .18s ease, color .18s ease; }
+    .auth-tab[aria-selected="true"] { color: var(--ink); background: #292a25; box-shadow: 0 2px 8px #0004; }
+    .field { display: grid; gap: 8px; margin-bottom: 17px; }
+    .field label { color: #e7e5dc; font-size: 13px; font-weight: 700; }
+    .field input { width: 100%; height: 49px; padding: 0 14px; border: 1px solid rgba(244, 241, 233, .14); border-radius: 10px; outline: none; color: var(--ink); background: #11120f; transition: border-color .18s ease, box-shadow .18s ease; }
+    .field input::placeholder { color: #727269; }
+    .field input:focus { border-color: var(--lime); box-shadow: 0 0 0 3px rgba(199, 243, 107, .12); }
+    .field-hint { margin: -1px 0 0; color: #86857c; font-size: 12px; }
+    .confirm-field[hidden] { display: none; }
+    .primary-button { display: inline-flex; width: 100%; min-height: 51px; align-items: center; justify-content: center; margin-top: 6px; border: 0; border-radius: 11px; color: #171912; background: var(--lime); cursor: pointer; font-size: 15px; font-weight: 900; transition: transform .15s ease, filter .15s ease; }
+    .primary-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .primary-button:focus-visible, .auth-tab:focus-visible, .logout-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .primary-button:disabled { cursor: wait; filter: grayscale(.4); opacity: .72; transform: none; }
+    .auth-message { min-height: 22px; margin: 13px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .auth-message[data-state="error"] { color: #ff9a7a; } .auth-message[data-state="success"] { color: var(--lime); }
+    .privacy-note { display: flex; gap: 9px; align-items: flex-start; margin: 17px 0 0; padding-top: 16px; border-top: 1px solid var(--line); color: #85847c; font-size: 12px; line-height: 1.5; }
+    .privacy-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--lime); }
+
+    .lobby-view { min-height: 100vh; padding: 26px 0 70px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .user-controls { display: flex; align-items: center; gap: 14px; }
+    .user-chip { display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #d9d7cf; font-size: 13px; font-weight: 700; }
+    .avatar { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: #171912; background: var(--lime); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .logout-button { min-height: 39px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .logout-button:hover { border-color: rgba(244, 241, 233, .3); color: var(--ink); }
+    .lobby-hero { position: relative; display: flex; min-height: 290px; align-items: flex-end; overflow: hidden; padding: clamp(30px, 6vw, 62px); margin: 35px 0 58px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 26px; background: linear-gradient(90deg, rgba(18, 19, 16, .97) 0%, rgba(18, 19, 16, .78) 46%, rgba(18, 19, 16, .12) 100%), radial-gradient(ellipse at 80% 48%, rgba(169, 140, 255, .56), transparent 31%), radial-gradient(ellipse at 70% 100%, rgba(199, 243, 107, .28), transparent 35%), #24251f; }
+    .lobby-hero::before { position: absolute; top: -94px; right: 10%; width: 400px; height: 400px; border: 1px solid rgba(244, 241, 233, .2); border-radius: 50%; box-shadow: 0 0 0 26px rgba(244, 241, 233, .025), 0 0 0 72px rgba(244, 241, 233, .025); content: ""; }
+    .hero-orb { position: absolute; top: 50%; right: 19%; width: 120px; aspect-ratio: 1; border: 1px solid rgba(255, 255, 255, .45); border-radius: 50%; background: radial-gradient(circle at 32% 26%, #ecf5ca, #a5cf5b 18%, #464b35 49%, #1d1e1a 75%); box-shadow: 0 0 80px rgba(199, 243, 107, .2), inset -20px -20px 40px #10110f; transform: translateY(-50%); }
+    .hero-orb::after { position: absolute; top: 37%; left: -28%; width: 156%; height: 26%; border: 2px solid rgba(220, 192, 255, .72); border-radius: 50%; content: ""; transform: rotate(-23deg); }
+    .hero-copy { position: relative; z-index: 1; max-width: 570px; }
+    .hero-copy .eyebrow { margin-bottom: 16px; }
+    .hero-copy h1 { margin-bottom: 15px; font: 900 clamp(42px, 6vw, 68px)/.98 var(--display); letter-spacing: -.065em; }
+    .hero-copy p:last-child { max-width: 400px; margin-bottom: 0; color: #b7b5ac; font-size: 16px; line-height: 1.55; }
+    .lobby-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .lobby-heading .eyebrow { margin-bottom: 11px; }
+    .lobby-heading h2 { margin-bottom: 0; font: 900 clamp(27px, 4vw, 36px)/1.1 var(--display); letter-spacing: -.045em; }
+    .slots-label { color: var(--muted); font-size: 13px; }
+    .game-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .game-card { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(160deg, #20211d, #181916); transition: transform .2s ease, border-color .2s ease; }
+    .game-card:hover { border-color: rgba(244, 241, 233, .22); transform: translateY(-4px); }
+    .game-art { position: relative; display: grid; min-height: 205px; overflow: hidden; place-items: center; background: #282920; }
+    .game-art::before { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px); background-size: 28px 28px; content: ""; mask-image: linear-gradient(to bottom, black, transparent 88%); }
+    .art-one { background: radial-gradient(ellipse at 50% 85%, rgba(199, 243, 107, .22), transparent 56%), #282920; }
+    .art-two { background: radial-gradient(ellipse at 50% 80%, rgba(169, 140, 255, .28), transparent 58%), #272329; }
+    .art-three { background: radial-gradient(ellipse at 50% 85%, rgba(255, 117, 74, .23), transparent 57%), #29231f; }
+    .art-symbol { position: relative; z-index: 1; width: 112px; height: 112px; filter: drop-shadow(0 12px 24px rgba(0,0,0,.28)); }
+    .art-stamp { position: absolute; z-index: 2; top: 15px; left: 15px; padding: 7px 9px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; color: #e4e2d9; background: rgba(16,17,15,.56); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; backdrop-filter: blur(8px); }
+    .card-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 18px 20px; }
+    .card-info h3 { margin-bottom: 5px; font: 800 17px/1.1 var(--display); letter-spacing: -.025em; }
+    .card-info p { margin-bottom: 0; color: #9d9c93; font-size: 13px; }
+    .soon-icon { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--lime); }
+    .footer-note { margin: 30px 0 0; color: #77766e; font-size: 12px; text-align: center; }
+    [hidden] { display: none !important; }
+    @media (max-width: 840px) {
+      .auth-view { grid-template-columns: 1fr; gap: 42px; justify-items: center; padding-top: 36px; padding-bottom: 44px; }
+      .auth-story { width: 100%; max-width: 580px; } .auth-story .brand { margin-bottom: 48px; }
+      .auth-story h1 { max-width: 520px; font-size: clamp(42px, 9vw, 66px); }
+      .story-copy { max-width: 500px; } .story-note { margin-top: 25px; }
+      .orbit-art { top: 6%; right: 0; width: 300px; } .auth-card { justify-self: center; max-width: 580px; }
+      .lobby-hero { min-height: 270px; } .hero-orb { right: 12%; width: 90px; }
+    }
+    @media (max-width: 620px) {
+      .page-wrap { width: min(100% - 32px, 480px); } .auth-view { padding-right: 16px; padding-left: 16px; }
+      .auth-story .brand { margin-bottom: 43px; } .auth-story h1 { max-width: 420px; font-size: 46px; }
+      .story-copy { font-size: 15px; } .orbit-art { top: 11%; right: -14%; width: 220px; }
+      .auth-card { padding: 24px 21px; border-radius: 19px; }
+      .topbar { gap: 12px; } .brand-mark { width: 38px; height: 38px; } .brand-name { font-size: 15px; }
+      .user-controls { gap: 8px; } .user-chip { max-width: 126px; overflow: hidden; padding: 6px 8px; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+      .logout-button { padding: 0 10px; font-size: 12px; }
+      .lobby-hero { min-height: 280px; align-items: flex-end; padding: 26px 23px; margin: 25px 0 44px; }
+      .lobby-hero::before { top: -35px; right: -22%; width: 270px; height: 270px; }
+      .hero-orb { top: 27%; right: 17%; width: 66px; } .hero-copy h1 { font-size: 43px; }
+      .hero-copy p:last-child { max-width: 320px; font-size: 14px; }
+      .lobby-heading { align-items: flex-start; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+      .game-grid { grid-template-columns: 1fr; gap: 14px; }
+      .game-card { display: grid; grid-template-columns: 40% 1fr; align-items: stretch; }
+      .game-art { min-height: 142px; } .art-symbol { width: 78px; height: 78px; }
+      .art-stamp { top: 10px; left: 10px; padding: 6px 7px; font-size: 9px; }
+      .card-info { padding: 14px; } .card-info h3 { font-size: 15px; } .card-info p { font-size: 12px; line-height: 1.4; }
+      .soon-icon { width: 32px; height: 32px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+    /* Спокійне оформлення лобі */
+    :root {
+      color-scheme: light;
+      --bg: #f3f4f1;
+      --panel: #ffffff;
+      --ink: #252720;
+      --muted: #6d7068;
+      --line: rgba(31, 34, 27, .13);
+      --lime: #91bd4d;
+      --orange: #d87554;
+      --violet: #8776b2;
+    }
+    body { background: var(--bg); }
+    .brand-mark { box-shadow: none; }
+    .auth-story h1 span { color: #658d2c; }
+    .story-copy { color: #62655d; }
+    .story-note { color: #6d7068; }
+    .orbit-art { display: none; }
+    .auth-card { border-radius: 16px; background: #fff; box-shadow: 0 8px 28px rgba(30, 34, 25, .07); }
+    .auth-card h2 { color: #252720; }
+    .auth-description { color: #6d7068; }
+    .auth-tabs { border-color: transparent; background: #f1f2ee; }
+    .auth-tab { color: #696c64; }
+    .auth-tab[aria-selected="true"] { color: #252720; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .09); }
+    .field label { color: #34362f; }
+    .field input { border-color: #d8dad3; color: #252720; background: #fff; }
+    .field input::placeholder { color: #92958c; }
+    .field input:focus { border-color: #7ba63c; box-shadow: 0 0 0 3px rgba(145, 189, 77, .16); }
+    .field-hint, .privacy-note { color: #777a72; }
+    .privacy-note { border-color: #e6e7e2; }
+    .privacy-note svg { color: #658d2c; }
+    .auth-message[data-state="error"] { color: #b34f32; }
+    .auth-message[data-state="success"] { color: #527c20; }
+    .primary-button { color: #20251b; background: #a9d36a; }
+    .primary-button:hover { background: #b4dc7b; }
+    .topbar { border-color: #dfe1da; }
+    .user-chip { color: #34362f; }
+    .logout-button { border-color: #d8dad3; color: #62655d; }
+    .logout-button:hover { border-color: #aeb1a8; color: #252720; }
+    .lobby-hero { border-color: #e0e2da; background: #e9ece4; }
+    .lobby-hero::before, .hero-orb { display: none; }
+    .hero-copy .eyebrow { color: #658d2c; }
+    .hero-copy p:last-child { color: #62655d; }
+    .lobby-heading .eyebrow { color: #658d2c; }
+    .slots-label { color: #6d7068; }
+    .game-card { border-color: #e1e2dc; background: #fff; }
+    .game-card:hover { border-color: #b9c1ac; }
+    .game-art { min-height: 205px; }
+    .game-art::before, .art-symbol { display: none; }
+    .game-art::after {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 74px;
+      height: 74px;
+      place-items: center;
+      border: 1px solid rgba(37, 39, 32, .12);
+      border-radius: 16px;
+      color: #59634b;
+      background: rgba(255, 255, 255, .58);
+      content: "+";
+      font-size: 38px;
+      font-weight: 400;
+    }
+    .art-one { background: #e9efdf; }
+    .art-two { background: #ece9f2; }
+    .art-three { background: #f3e9e4; }
+    .art-stamp { border-color: #d9ddd2; color: #55594f; background: rgba(255, 255, 255, .8); }
+    .card-info h3 { color: #252720; }
+    .card-info p { color: #72756d; }
+    .soon-icon { border-color: #e1e2dc; color: #658d2c; }
+    .footer-note { color: #777a72; }
+    /* Яскраві кольори для ігрових карток */
+    .brand-mark { background: #b9e86d; }
+    .brand-kicker { color: #7960bd; }
+    .auth-story > .eyebrow, .lobby-heading .eyebrow { color: #7658ba; }
+    .auth-story h1 span { color: #ed7858; }
+    .note-dot { background: #f0b93f; box-shadow: 0 0 0 4px rgba(240, 185, 63, .18); }
+    .auth-card { border-top: 4px solid #9b7be0; }
+    .auth-tab[aria-selected="true"] { background: #eee8ff; }
+    .field input:focus { border-color: #8b70d2; box-shadow: 0 0 0 3px rgba(139, 112, 210, .16); }
+    .primary-button { color: #20251b; background: #b9e86d; }
+    .primary-button:hover { background: #c7ef82; }
+    .privacy-note svg { color: #678d2f; }
+    .lobby-hero { background: #e8e8fb; }
+    .hero-copy .eyebrow { color: #7658ba; }
+    .lobby-heading .eyebrow { color: #ed7858; }
+    .game-card { border-color: #e4e1ec; }
+    .game-card:nth-child(1) { border-bottom: 4px solid #a8d95b; }
+    .game-card:nth-child(2) { border-bottom: 4px solid #a58ae5; }
+    .game-card:nth-child(3) { border-bottom: 4px solid #f08d6e; }
+    .game-art { min-height: 205px; }
+    .art-one { background: #e6f2d4; }
+    .art-two { background: #ece5ff; }
+    .art-three { background: #ffebe3; }
+    .game-art::after {
+      width: 82px;
+      height: 82px;
+      border: 0;
+      border-radius: 24px;
+      font-size: 42px;
+      font-weight: 500;
+    }
+    .art-one::after { color: #507524; background: #c9ed92; }
+    .art-two::after { color: #6548a8; background: #d5c7ff; }
+    .art-three::after { color: #a44e37; background: #ffd1c0; }
+    .art-one .art-stamp { color: #52752a; background: #f5faed; }
+    .art-two .art-stamp { color: #634c9d; background: #f7f3ff; }
+    .art-three .art-stamp { color: #a3543c; background: #fff5f0; }
+    .soon-icon { border-color: #e9e4f0; color: #7960bd; }
+    /* Веселий стиль вечірки з малюнками */
+    :root {
+      --bg: #edf8ef;
+      --ink: #382b4a;
+      --muted: #766d80;
+      --line: #d9cee6;
+      --lime: #b7df58;
+      --orange: #f28b63;
+      --violet: #9a78d0;
+    }
+    body {
+      background-color: #edf8ef;
+      background-image: radial-gradient(#cde8d1 1.2px, transparent 1.2px);
+      background-size: 23px 23px;
+      color: #382b4a;
+    }
+    .auth-story h1, .hero-copy h1, .lobby-heading h2 { font-family: "Trebuchet MS", "Arial Rounded MT Bold", var(--display); }
+    .auth-story h1 span { color: #ed719b; }
+    .auth-story > .eyebrow, .lobby-heading .eyebrow { color: #865dc0; }
+    .story-copy, .hero-copy p:last-child { color: #6e6578; }
+    .note-dot { background: #f2ad48; box-shadow: 0 0 0 4px rgba(242, 173, 72, .2); }
+    .auth-card {
+      border: 2px solid #493c58;
+      border-top: 5px solid #a984dc;
+      border-radius: 24px;
+      background: #fffefa;
+      box-shadow: 7px 8px 0 rgba(100, 77, 123, .12);
+    }
+    .auth-card h2 { color: #382b4a; font-family: "Trebuchet MS", "Arial Rounded MT Bold", var(--display); }
+    .auth-description, .field-hint, .privacy-note { color: #786f80; }
+    .auth-tabs { border: 1px solid #e5d9f1; background: #f4edfc; }
+    .auth-tab { color: #756687; }
+    .auth-tab[aria-selected="true"] { color: #493361; background: #fff; box-shadow: 0 2px 0 #d7c8e9; }
+    .field label { color: #493c58; }
+    .field input { border: 1.5px solid #d9d0df; border-radius: 12px; color: #382b4a; background: #fff; }
+    .field input:focus { border-color: #9a78d0; box-shadow: 0 0 0 3px rgba(154, 120, 208, .17); }
+    .primary-button {
+      border: 2px solid #493c58;
+      border-radius: 13px;
+      color: #382b4a;
+      background: #c8ed75;
+      box-shadow: 0 4px 0 #8faf4e;
+    }
+    .primary-button:hover { background: #d5f594; transform: translateY(-2px); }
+    .primary-button:active { box-shadow: 0 1px 0 #8faf4e; transform: translateY(2px); }
+    .privacy-note { border-color: #eee8f2; }
+    .auth-message[data-state="error"] { color: #b84d48; }
+    .topbar { border-color: #d1e6d4; }
+    .user-chip { border-color: #c7ddcb; color: #493c58; background: #fffefa; }
+    .logout-button { border-color: #d4c7e2; color: #685778; background: #fffefa; }
+    .logout-button:hover { border-color: #9a78d0; color: #493361; }
+    .lobby-hero {
+      border: 2px solid #493c58;
+      border-radius: 30px;
+      background-color: #fff4c9;
+      background-image: radial-gradient(#ead889 1.2px, transparent 1.2px);
+      background-size: 19px 19px;
+      box-shadow: 7px 8px 0 rgba(100, 77, 123, .11);
+    }
+    .hero-copy .eyebrow { color: #865dc0; }
+    .lobby-heading .eyebrow { color: #e27471; }
+    .slots-label { color: #74677c; }
+    .game-card {
+      border: 2px solid #493c58;
+      border-radius: 20px;
+      background: #fffefa;
+      box-shadow: 5px 6px 0 rgba(100, 77, 123, .12);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .game-card:hover { border-color: #493c58; box-shadow: 7px 8px 0 rgba(100, 77, 123, .16); transform: translateY(-2px) rotate(-.6deg); }
+    .game-card:nth-child(2):hover { transform: translateY(-2px) rotate(.6deg); }
+    .game-card:nth-child(3):hover { transform: translateY(-2px) rotate(-.4deg); }
+    .game-card:nth-child(1) { border-bottom: 4px solid #a8d95b; }
+    .game-card:nth-child(2) { border-bottom: 4px solid #a58ae5; }
+    .game-card:nth-child(3) { border-bottom: 4px solid #f08d6e; }
+    .art-one { background: #dff2bd; }
+    .art-two { background: #e7dcff; }
+    .art-three { background: #ffdfd1; }
+    .game-art::after {
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: 68px;
+      line-height: 1;
+    }
+    .art-one::after { color: inherit; background: transparent; content: "✏️"; }
+    .art-two::after { color: inherit; background: transparent; content: "🎨"; }
+    .art-three::after { color: inherit; background: transparent; content: "💬"; }
+    .art-stamp { border: 1px solid rgba(73, 60, 88, .16); border-radius: 999px; color: #493c58; background: rgba(255, 255, 255, .8); }
+    .art-one .art-stamp { color: #52752a; background: #f5faed; }
+    .art-two .art-stamp { color: #634c9d; background: #f7f3ff; }
+    .art-three .art-stamp { color: #a3543c; background: #fff5f0; }
+    .card-info h3 { color: #493361; }
+    .card-info p { color: #766d80; }
+    .soon-icon { border-color: #ded2ea; color: #865dc0; background: #f7f2fc; }
+    .footer-note { color: #766d80; }
+    /* Обов'язкова темна тема зі збереженням яскравих кольорів */
+    :root {
+      color-scheme: dark;
+      --bg: #19171e;
+      --ink: #f6f0fc;
+      --muted: #c1b5cb;
+      --line: #453b4c;
+    }
+    body {
+      color: #f6f0fc;
+      background-color: #19171e;
+      background-image: radial-gradient(#302a36 1.2px, transparent 1.2px);
+    }
+    .brand-kicker { color: #c8a9ff; }
+    .auth-story h1 span { color: #ff90b6; }
+    .auth-story > .eyebrow, .hero-copy .eyebrow { color: #c8a9ff; }
+    .story-copy, .hero-copy p:last-child { color: #c1b5cb; }
+    .story-note { color: #c1b5cb; }
+    .auth-card {
+      border-color: #55475f;
+      border-top-color: #b999f0;
+      background: #26222c;
+      box-shadow: 7px 8px 0 rgba(0, 0, 0, .2);
+    }
+    .auth-card h2, .field label { color: #f6f0fc; }
+    .auth-description, .field-hint, .privacy-note { color: #c1b5cb; }
+    .auth-tabs { border-color: #4a3e55; background: #1e1b24; }
+    .auth-tab { color: #c1b5cb; }
+    .auth-tab[aria-selected="true"] { color: #f6f0fc; background: #443650; box-shadow: 0 2px 0 #705a83; }
+    .field input { border-color: #554a5e; color: #f6f0fc; background: #1c1921; }
+    .field input::placeholder { color: #94889d; }
+    .field input:focus { border-color: #bd9bed; box-shadow: 0 0 0 3px rgba(189, 155, 237, .18); }
+    .privacy-note { border-color: #443b4b; }
+    .auth-message[data-state="error"] { color: #ff9b94; }
+    .auth-message[data-state="success"] { color: #c9ef83; }
+    .topbar { border-color: #39333f; }
+    .user-chip { border-color: #55475f; color: #f6f0fc; background: #26222c; }
+    .logout-button { border-color: #5a4b65; color: #d6c9e0; background: #26222c; }
+    .logout-button:hover { border-color: #c8a9ff; color: #fff; }
+    .lobby-hero {
+      border-color: #5a4b65;
+      background-color: #322b3c;
+      background-image: radial-gradient(#4a3e55 1.2px, transparent 1.2px);
+      box-shadow: 7px 8px 0 rgba(0, 0, 0, .2);
+    }
+    .lobby-heading .eyebrow { color: #ff9c7c; }
+    .slots-label { color: #c1b5cb; }
+    .game-card {
+      border-color: #55475f;
+      background: #26222c;
+      box-shadow: 5px 6px 0 rgba(0, 0, 0, .2);
+    }
+    .game-card:hover { border-color: #8c75a0; box-shadow: 7px 8px 0 rgba(0, 0, 0, .24); }
+    .art-one { background: #a9cc73; }
+    .art-two { background: #ad96dc; }
+    .art-three { background: #e99478; }
+    .art-stamp { border-color: rgba(56, 43, 74, .2); color: #382b4a; background: rgba(255, 255, 255, .86); }
+    .card-info h3 { color: #e2d0ff; }
+    .card-info p { color: #c1b5cb; }
+    .soon-icon { border-color: #594b65; color: #d4b9ff; background: #352c3f; }
+    .footer-note { color: #a89caf; }
+    .catalog-screen, .game-panel { margin-top: 30px; }
+    .join-strip {
+      display: grid;
+      grid-template-columns: 1fr minmax(300px, .8fr);
+      gap: 22px;
+      align-items: center;
+      padding: 22px 24px;
+      border: 1px solid #574b62;
+      border-radius: 18px;
+      background: #24212a;
+    }
+    .join-strip h2 { margin: 0 0 5px; font: 800 22px/1.15 "Trebuchet MS", sans-serif; color: #f6f0fc; }
+    .join-strip p { margin: 0; color: #c1b5cb; font-size: 14px; }
+    .join-form { display: flex; gap: 9px; }
+    .join-form input, .setting-control, .share-link {
+      width: 100%;
+      min-width: 0;
+      height: 46px;
+      padding: 0 13px;
+      border: 1px solid #5a4b65;
+      border-radius: 11px;
+      outline: none;
+      color: #f6f0fc;
+      background: #1b1921;
+    }
+    .join-form input { font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .join-form input:focus, .setting-control:focus { border-color: #c8a9ff; box-shadow: 0 0 0 3px rgba(200, 169, 255, .15); }
+    .ui-button, .card-action {
+      min-height: 44px;
+      padding: 0 17px;
+      border: 1px solid #665779;
+      border-radius: 11px;
+      color: #f6f0fc;
+      background: #443650;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .ui-button:hover, .card-action:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .ui-button.primary, .card-action.primary { border-color: #9ebd5c; color: #20251b; background: #c8ed75; }
+    .ui-button.secondary { color: #e5d7f5; background: #332b3d; }
+    .join-message, .panel-message { min-height: 20px; margin: 8px 0 0; color: #c1b5cb; font-size: 13px; }
+    .join-message[data-state="error"], .panel-message[data-state="error"] { color: #ff9b94; }
+    .join-message[data-state="success"], .panel-message[data-state="success"] { color: #c9ef83; }
+    .lobby-heading { margin-top: 34px; }
+    .lobby-heading h2 { color: #f6f0fc; }
+    .game-card { display: flex; flex-direction: column; }
+    .game-art { width: 100%; aspect-ratio: 2.8 / 1; min-height: 0; }
+    .game-cover { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .game-art.has-cover::after { display: none; }
+    .game-card .card-info { flex: 1; align-items: flex-end; }
+    .card-action { flex: 0 0 auto; min-height: 38px; padding: 0 12px; font-size: 12px; }
+    .coming-soon-card { opacity: .8; }
+    .game-panel {
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid #574b62;
+      border-radius: 22px;
+      background: #24212a;
+      box-shadow: 0 12px 34px rgba(0,0,0,.18);
+    }
+    .panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    .panel-header .eyebrow { margin-bottom: 8px; color: #c8a9ff; }
+    .panel-header h2 { margin: 0 0 8px; color: #fff; font: 900 clamp(25px, 4vw, 36px)/1.05 "Trebuchet MS", sans-serif; letter-spacing: -.04em; }
+    .panel-header p:last-child { max-width: 640px; margin-bottom: 0; color: #c1b5cb; line-height: 1.55; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .setting-card { display: grid; align-content: start; gap: 8px; }
+    .setting-card label { color: #eee5f7; font-size: 14px; font-weight: 800; }
+    .setting-card small { color: #a99db4; font-size: 12px; line-height: 1.4; }
+    .setting-control { appearance: none; }
+    select.setting-control {
+      background-image: linear-gradient(45deg, transparent 50%, #c8a9ff 50%), linear-gradient(135deg, #c8a9ff 50%, transparent 50%);
+      background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px;
+      background-repeat: no-repeat;
+      background-size: 5px 5px, 5px 5px;
+      padding-right: 32px;
+    }
+    .setting-control option { color: #f6f0fc; background: #24212a; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+    .room-code-box { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px dashed #a88bd0; border-radius: 14px; color: #fff; background: #30283a; }
+    .room-code-box strong { color: #d9ff91; font: 900 clamp(22px, 5vw, 32px)/1 "Trebuchet MS", sans-serif; letter-spacing: .18em; }
+    .room-code-box span { color: #c1b5cb; font-size: 13px; }
+    .room-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; margin-top: 12px; }
+    .share-link { color: #d5c8df; font-size: 13px; letter-spacing: 0; text-transform: none; }
+    .player-list { display: grid; gap: 9px; padding: 0; margin: 18px 0; list-style: none; }
+    .player-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid #443b4b; border-radius: 12px; background: #2b2631; }
+    .player-ident { display: flex; align-items: center; gap: 10px; min-width: 0; color: #f6f0fc; font-weight: 700; }
+    .player-ident .avatar { width: 31px; height: 31px; }
+    .player-meta { color: #b8a9c4; font-size: 12px; }
+    .ready-tag { color: #c9ef83; font-size: 12px; font-weight: 800; }
+    .room-count { color: #c1b5cb; font-size: 14px; }
+    .game-status-line { display: flex; justify-content: space-between; gap: 14px; align-items: center; margin-bottom: 18px; }
+    .game-status-line h3 { margin: 0; color: #fff; font: 800 22px/1.15 "Trebuchet MS", sans-serif; }
+    .game-pill { padding: 7px 11px; border: 1px solid #655573; border-radius: 999px; color: #e3d0ff; background: #332b3d; font-size: 12px; font-weight: 800; }
+    .secret-card { padding: 20px; margin-bottom: 18px; border: 1px solid #786292; border-radius: 16px; background: #332b3d; }
+    .secret-card .secret-label { margin-bottom: 7px; color: #d8c4f1; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .secret-card strong { display: block; color: #d9ff91; font: 900 clamp(24px, 4vw, 34px)/1.1 "Trebuchet MS", sans-serif; }
+    .secret-card p { margin: 8px 0 0; color: #c1b5cb; }
+    .traitor-secret strong { color: #ffb39a; }
+    .canvas-wrap { overflow: hidden; border: 2px solid #756486; border-radius: 16px; background: #fffdf6; touch-action: none; }
+    #drawCanvas { display: block; width: 100%; height: min(54vw, 380px); min-height: 230px; cursor: crosshair; touch-action: none; }
+    #drawCanvas.is-disabled { cursor: not-allowed; }
+    .canvas-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-top: 12px; }
+    .canvas-note { margin: 0; color: #c1b5cb; font-size: 13px; }
+    .vote-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
+    .vote-choice { min-height: 48px; border: 1px solid #574b62; border-radius: 12px; color: #eee5f7; background: #2b2631; cursor: pointer; font-weight: 800; }
+    .vote-choice[aria-pressed="true"] { border-color: #c8a9ff; color: #fff; background: #4b3d5e; box-shadow: 0 0 0 2px rgba(200,169,255,.16); }
+    .vote-choice:disabled { opacity: .48; cursor: not-allowed; }
+    .vote-result { display: grid; gap: 8px; margin: 18px 0; }
+    .vote-result-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #443b4b; border-radius: 11px; color: #eee5f7; background: #2b2631; }
+    .winner-banner { padding: 16px; border: 1px solid #799747; border-radius: 14px; color: #eaffc3; background: #2d3923; font-size: 16px; font-weight: 900; }
+    .back-link { border: 0; padding: 7px 0; color: #d8c4f1; background: transparent; cursor: pointer; font-weight: 800; }
+    .back-link:hover { color: #fff; }
+    @media (max-width: 720px) {
+      .join-strip { grid-template-columns: 1fr; gap: 15px; padding: 18px; }
+      .game-art { aspect-ratio: 2.1 / 1; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .panel-header { flex-direction: column; }
+      .room-invite { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .game-card { display: flex; }
+      .game-art { aspect-ratio: 2.5 / 1; }
+      .game-card .card-info { align-items: center; flex-wrap: wrap; }
+      .room-code-box { align-items: flex-start; flex-direction: column; }
+      .game-status-line { align-items: flex-start; flex-direction: column; }
+      #drawCanvas { height: 62vw; min-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="auth-view" id="authView" aria-labelledby="authHeadline">
+      <div class="auth-story">
+        <a class="brand" href="#" aria-label="Thugan Games — на головну">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 7h8v7h7V7h5v18h-8v-7h-7v7H6V7Z" fill="currentColor"/><path d="M21 14h5v11h-5V14Z" fill="#10110f"/></svg></span>
+          <span class="brand-copy"><span class="brand-name">THUGAN</span><span class="brand-kicker">GAMES</span></span>
+        </a>
+        <div class="orbit-art" aria-hidden="true"><span class="orbit-spark"></span></div>
+        <p class="eyebrow">Ігрове лобі</p>
+        <h1 id="authHeadline">Твоя наступна гра <span>вже близько.</span></h1>
+        <p class="story-copy">Заходь у Thugan Games. Тут збиратимуться ігри, жарти та друзі.</p>
+        <p class="story-note"><span class="note-dot" aria-hidden="true"></span>Три нові ігри вже готуються</p>
+      </div>
+      <div class="auth-card">
+        <h2 id="authTitle">Раді бачити знову</h2>
+        <p class="auth-description" id="authDescription">Увійди до свого акаунта, щоб відкрити ігрове лобі.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Вибір способу входу">
+          <button class="auth-tab" id="loginTab" type="button" role="tab" aria-selected="true">Увійти</button>
+          <button class="auth-tab" id="registerTab" type="button" role="tab" aria-selected="false">Реєстрація</button>
+        </div>
+        <form id="authForm" novalidate>
+          <div class="field">
+            <label for="username">Нікнейм</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Як тебе називати?" minlength="3" maxlength="18" required>
+            <p class="field-hint">Від 3 до 18 символів: літери, цифри, _ або -</p>
+          </div>
+          <div class="field">
+            <label for="password">Пароль</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Введи пароль" minlength="6" required>
+            <p class="field-hint">Не менше 6 символів</p>
+          </div>
+          <div class="field confirm-field" id="confirmField" hidden>
+            <label for="confirmPassword">Повтори пароль</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Введи пароль ще раз" minlength="6">
+          </div>
+          <button class="primary-button" id="submitButton" type="submit">Увійти до лобі</button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="privacy-note"><svg width="15" height="17" viewBox="0 0 16 18" fill="none" aria-hidden="true"><path d="M8 1.5 14 4v4.7c0 3.6-2.5 6.2-6 7.8-3.5-1.6-6-4.2-6-7.8V4l6-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m5.4 8.7 1.7 1.7 3.6-3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Реєстрація без пошти — лише нікнейм і пароль.</p>
+      </div>
+    </section>
+
+    <section class="lobby-view" id="lobbyView" aria-label="Ігрове лобі" hidden>
+      <div class="page-wrap">
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="Thugan Games — на головну">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 7h8v7h7V7h5v18h-8v-7h-7v7H6V7Z" fill="currentColor"/><path d="M21 14h5v11h-5V14Z" fill="#10110f"/></svg></span>
+            <span class="brand-copy"><span class="brand-name">THUGAN</span><span class="brand-kicker">GAMES</span></span>
+          </a>
+          <div class="user-controls"><span class="user-chip"><span class="avatar" id="avatar">T</span><span id="displayName">Гравець</span></span><button class="logout-button" id="logoutButton" type="button">Вийти</button></div>
+        </header>
+        <div class="catalog-screen" id="catalogScreen">
+          <section class="join-strip" aria-labelledby="joinHeading">
+            <div><p class="eyebrow">Є код від друзів?</p><h2 id="joinHeading">Приєднайся до лобі</h2><p>Введи код кімнати, щоб зайти в гру.</p></div>
+            <div><form class="join-form" id="joinForm"><input id="joinCodeInput" type="text" maxlength="6" placeholder="КОД ЛОБІ" autocomplete="off" aria-label="Код лобі"><button class="ui-button primary" type="submit">Приєднатися</button></form><p class="join-message" id="joinMessage" role="status" aria-live="polite"></p></div>
+          </section>
+          <section aria-labelledby="gamesTitle">
+            <div class="lobby-heading"><div><p class="eyebrow">Малюй, смійся, викривай</p><h2 id="gamesTitle">Обери гру</h2></div><span class="slots-label">Нова гра вже доступна</span></div>
+            <div class="game-grid">
+              <article class="game-card">
+                <div class="game-art art-one has-cover"><img class="game-cover" src="assets/impostor-mode.png" alt="Друзі по черзі малюють за столом; один із них приховує, що він зрадник."><span class="art-stamp">Нова гра</span></div>
+                <div class="card-info"><div><h3>Зрадник</h3><p>Малюй слово. Не видай себе.</p></div><button class="card-action primary" id="chooseTraitor" type="button">Обрати гру</button></div>
+              </article>
+              <article class="game-card coming-soon-card">
+                <div class="game-art art-two" aria-hidden="true"><span class="art-stamp">Готується</span></div>
+                <div class="card-info"><div><h3>Coming soon</h3><p>Нова гра вже готується.</p></div><span class="soon-icon" aria-label="Незабаром">…</span></div>
+              </article>
+              <article class="game-card coming-soon-card">
+                <div class="game-art art-three" aria-hidden="true"><span class="art-stamp">Готується</span></div>
+                <div class="card-info"><div><h3>Coming soon</h3><p>Ще одна гра на шляху до тебе.</p></div><span class="soon-icon" aria-label="Незабаром">…</span></div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <section class="game-panel" id="setupPanel" aria-labelledby="setupTitle" hidden>
+          <div class="panel-header"><div><button class="back-link" type="button" data-view="catalog">← До ігор</button><p class="eyebrow">Налаштування кімнати</p><h2 id="setupTitle">Створи лобі «Зрадник»</h2><p>Гравці малюють по черзі одну лінію. Зрадник бачить тему або грає без підказки.</p></div></div>
+          <form id="setupForm">
+            <div class="settings-grid">
+              <div class="setting-card"><label for="categorySelect">Тема слів</label><select class="setting-control" id="categorySelect"><option value="random">Випадкова тема</option><option value="animals">Тварини</option><option value="food">Їжа</option><option value="objects">Речі</option><option value="places">Місця</option><option value="activities">Заняття</option></select><small>З кожної теми гра вибере випадкове слово.</small></div>
+              <div class="setting-card"><label for="impostorHint">Що бачить зрадник?</label><select class="setting-control" id="impostorHint"><option value="topic">Тільки тему слова</option><option value="none">Нічого — без підказки</option></select><small>Інші гравці побачать секретне слово.</small></div>
+              <div class="setting-card"><label for="drawCycles">Кіл малювання</label><select class="setting-control" id="drawCycles"><option value="1">1 лінія на гравця</option><option value="2" selected>2 лінії на гравця</option><option value="3">3 лінії на гравця</option></select><small>Кожен малює по одній лінії за хід.</small></div>
+              <div class="setting-card"><label for="turnTime">Час на хід</label><select class="setting-control" id="turnTime"><option value="15">15 секунд</option><option value="20" selected>20 секунд</option><option value="30">30 секунд</option></select><small>Після завершення часу хід перейде далі.</small></div>
+              <div class="setting-card"><label for="maxPlayers">Максимум гравців</label><select class="setting-control" id="maxPlayers"><option value="6">6 гравців</option><option value="8" selected>8 гравців</option><option value="10">10 гравців</option></select><small>Для старту потрібно щонайменше 3 гравці.</small></div>
+            </div>
+            <p class="panel-message" id="setupMessage" role="status" aria-live="polite"></p>
+            <div class="panel-actions"><button class="ui-button primary" type="submit">Створити лобі</button><button class="ui-button secondary" type="button" data-view="catalog">Скасувати</button></div>
+          </form>
+        </section>
+
+        <section class="game-panel" id="roomPanel" aria-labelledby="roomTitle" hidden>
+          <div class="panel-header"><div><p class="eyebrow">Кімната очікування</p><h2 id="roomTitle">Лобі «Зрадник»</h2><p id="roomStatus">Поділися кодом із друзями. Гра почнеться, коли всі будуть готові.</p></div><button class="ui-button secondary" id="leaveRoomButton" type="button">Вийти з лобі</button></div>
+          <div class="room-code-box"><span>Код кімнати</span><strong id="roomCodeDisplay">------</strong><button class="ui-button secondary" id="copyCodeButton" type="button">Копіювати код</button></div>
+          <div class="room-invite"><input class="share-link" id="shareLinkInput" type="text" readonly aria-label="Посилання на лобі"><button class="ui-button" id="copyLinkButton" type="button">Копіювати посилання</button></div>
+          <p class="panel-message" id="roomMessage" role="status" aria-live="polite"></p>
+          <div class="game-status-line"><h3>Гравці</h3><span class="room-count" id="roomCount">1 / 8 · потрібно мінімум 3</span></div>
+          <ul class="player-list" id="playerList"></ul>
+          <div class="panel-actions"><button class="ui-button primary" id="readyButton" type="button">Я готовий</button></div>
+          <p class="canvas-note">Коли в кімнаті буде 3 або більше гравців і всі натиснуть «Я готовий», раунд почнеться автоматично. Ведучий має залишити сторінку відкритою.</p>
+        </section>
+
+        <section class="game-panel" id="gamePanel" aria-labelledby="gameTitle" hidden>
+          <div class="game-status-line"><div><p class="eyebrow">Зрадник · раунд 1</p><h3 id="gameTitle">Підготуйся до ходу</h3></div><span class="game-pill" id="gameTimer">--</span></div>
+          <div class="phase-pane" id="secretPhase" hidden>
+            <div class="secret-card" id="secretCard"><p class="secret-label">Твоя таємна роль</p><strong id="secretMain">Завантажуємо картку…</strong><p id="secretDetail"></p></div>
+            <p class="canvas-note">Запам’ятай підказку, щоб інші не побачили її, а тоді натисни кнопку.</p>
+            <div class="panel-actions"><button class="ui-button primary" id="secretReadyButton" type="button">Я запам’ятав</button></div>
+          </div>
+          <div class="phase-pane" id="drawingPhase" hidden>
+            <div class="secret-card" id="privatePrompt"><p class="secret-label">Твоя підказка</p><strong id="privatePromptText">—</strong><p id="privatePromptDetail"></p></div>
+            <div class="game-status-line"><h3 id="turnTitle">Хід гравця</h3><span class="game-pill" id="roundProgress"></span></div>
+            <div class="canvas-wrap"><canvas id="drawCanvas" aria-label="Спільне полотно для малювання"></canvas></div>
+            <div class="canvas-tools"><p class="canvas-note" id="canvasHint">Малюй одну безперервну лінію, а потім передай хід.</p><button class="ui-button primary" id="submitStrokeButton" type="button" disabled>Передати хід</button></div>
+          </div>
+          <div class="phase-pane" id="votePhase" hidden>
+            <p class="canvas-note">Обговоріть малюнок із друзями й виберіть, кого вигнати з раунду.</p>
+            <div class="vote-list" id="voteList"></div>
+            <p class="panel-message" id="voteMessage" role="status" aria-live="polite"></p>
+            <div class="panel-actions"><button class="ui-button primary" id="submitVoteButton" type="button" disabled>Вигнати гравця</button></div>
+          </div>
+          <div class="phase-pane" id="resultPhase" hidden>
+            <div class="winner-banner" id="winnerBanner"></div>
+            <div class="vote-result" id="voteResultList"></div>
+            <div class="secret-card"><p class="secret-label">Слово раунду</p><strong id="revealedWord"></strong><p id="revealedRole"></p></div>
+            <div class="panel-actions"><button class="ui-button primary" id="playAgainButton" type="button">Повернутися до лобі</button></div>
+          </div>
+        </section>
+        <p class="footer-note">Thugan Games · Грай у своєму темпі</p>
+      </div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script>
+    (() => {
+      const ACCOUNTS_KEY = "thugan-games.accounts.v1";
+      const SESSION_KEY = "thugan-games.session.v1";
+      const authView = document.getElementById("authView");
+      const lobbyView = document.getElementById("lobbyView");
+      const authForm = document.getElementById("authForm");
+      const authTitle = document.getElementById("authTitle");
+      const authDescription = document.getElementById("authDescription");
+      const authMessage = document.getElementById("authMessage");
+      const loginTab = document.getElementById("loginTab");
+      const registerTab = document.getElementById("registerTab");
+      const confirmField = document.getElementById("confirmField");
+      const confirmPassword = document.getElementById("confirmPassword");
+      const submitButton = document.getElementById("submitButton");
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      let mode = "login";
+
+      function readAccounts() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch { return {}; }
+      }
+      function setMessage(message, state = "") {
+        authMessage.textContent = message;
+        authMessage.dataset.state = state;
+      }
+      function setMode(nextMode) {
+        mode = nextMode;
+        const registering = mode === "register";
+        loginTab.setAttribute("aria-selected", String(!registering));
+        registerTab.setAttribute("aria-selected", String(registering));
+        confirmField.hidden = !registering;
+        confirmPassword.required = registering;
+        passwordInput.autocomplete = registering ? "new-password" : "current-password";
+        authTitle.textContent = registering ? "Створи свій акаунт" : "Раді бачити знову";
+        authDescription.textContent = registering ? "Обери нікнейм і пароль — пошта не потрібна." : "Увійди до свого акаунта, щоб відкрити ігрове лобі.";
+        submitButton.textContent = registering ? "Зареєструватися" : "Увійти до лобі";
+        setMessage("");
+      }
+      function showLobby(username) {
+        authView.hidden = true;
+        lobbyView.hidden = false;
+        document.getElementById("displayName").textContent = username;
+        document.getElementById("avatar").textContent = Array.from(username)[0] || "T";
+      }
+      function showAuth() {
+        lobbyView.hidden = true;
+        authView.hidden = false;
+        setMode("login");
+      }
+      function normalizeUsername(value) { return value.trim().normalize("NFKC"); }
+      function validUsername(value) { return /^[\p{L}\p{N}_-]{3,18}$/u.test(value); }
+      function toHex(bytes) { return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join(""); }
+      async function hashPassword(password, salt) {
+        if (!window.crypto || !window.crypto.subtle) throw new Error("secure-context");
+        const encoded = new TextEncoder().encode(salt + ":" + password);
+        return toHex(await window.crypto.subtle.digest("SHA-256", encoded));
+      }
+      function makeSalt() {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return toHex(bytes);
+      }
+
+      loginTab.addEventListener("click", () => setMode("login"));
+      registerTab.addEventListener("click", () => setMode("register"));
+      authForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        setMessage("");
+        const username = normalizeUsername(usernameInput.value);
+        const password = passwordInput.value;
+        const accountId = username.toLocaleLowerCase();
+        if (!validUsername(username)) {
+          setMessage("Нікнейм має містити 3–18 літер, цифр, _ або -.", "error");
+          usernameInput.focus();
+          return;
+        }
+        if (password.length < 6) {
+          setMessage("Пароль має містити щонайменше 6 символів.", "error");
+          passwordInput.focus();
+          return;
+        }
+        if (mode === "register" && password !== confirmPassword.value) {
+          setMessage("Паролі не збігаються. Перевір обидва поля.", "error");
+          confirmPassword.focus();
+          return;
+        }
+        submitButton.disabled = true;
+        submitButton.textContent = mode === "register" ? "Створюємо акаунт…" : "Перевіряємо…";
+        try {
+          const accounts = readAccounts();
+          if (mode === "register") {
+            if (accounts[accountId]) {
+              setMessage("Цей нікнейм уже зайнятий. Спробуй увійти.", "error");
+              return;
+            }
+            const salt = makeSalt();
+            accounts[accountId] = { username, salt, passwordHash: await hashPassword(password, salt) };
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+          } else {
+            const account = accounts[accountId];
+            if (!account) {
+              setMessage("Акаунт із таким нікнеймом не знайдено. Зареєструйся.", "error");
+              return;
+            }
+            const suppliedHash = await hashPassword(password, account.salt);
+            if (suppliedHash !== account.passwordHash) {
+              setMessage("Неправильний пароль. Спробуй ще раз.", "error");
+              return;
+            }
+            usernameInput.value = account.username;
+          }
+          const savedUsername = mode === "register" ? username : accounts[accountId].username;
+          sessionStorage.setItem(SESSION_KEY, savedUsername);
+          showLobby(savedUsername);
+        } catch (error) {
+          if (error && error.message === "secure-context") setMessage("Для реєстрації відкрий сайт через GitHub Pages або HTTPS.", "error");
+          else setMessage("Не вдалося зберегти акаунт у цьому браузері. Перевір налаштування сховища.", "error");
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = mode === "register" ? "Зареєструватися" : "Увійти до лобі";
+        }
+      });
+      document.getElementById("logoutButton").addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        showAuth();
+        passwordInput.value = "";
+        confirmPassword.value = "";
+      });
+      const activeUsername = sessionStorage.getItem(SESSION_KEY);
+      if (activeUsername && readAccounts()[activeUsername.toLocaleLowerCase()]) showLobby(activeUsername);
+    })();
+  </script>
+  <script src="assets/game.js"></script>
+</body>
+</html>
