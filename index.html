@@ -529,11 +529,28 @@
     .secret-card strong { display: block; color: #d9ff91; font: 900 clamp(24px, 4vw, 34px)/1.1 "Trebuchet MS", sans-serif; }
     .secret-card p { margin: 8px 0 0; color: #c1b5cb; }
     .traitor-secret strong { color: #ffb39a; }
-    .canvas-wrap { overflow: hidden; border: 2px solid #756486; border-radius: 16px; background: #fffdf6; touch-action: none; }
+    .canvas-wrap { position: relative; overflow: hidden; border: 2px solid #756486; border-radius: 16px; background: #fffdf6; touch-action: none; }
     #drawCanvas { display: block; width: 100%; height: min(54vw, 380px); min-height: 230px; cursor: crosshair; touch-action: none; }
     #drawCanvas.is-disabled { cursor: not-allowed; }
+    .canvas-wait { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 20px; color: #332b3d; background: rgba(255,253,246,.94); text-align: center; }
+    .canvas-wait[hidden] { display: none; }
+    .canvas-wait strong { font: 900 24px/1.1 "Trebuchet MS", sans-serif; }
+    .canvas-wait span { color: #62596a; }
+    .drawing-toolbar { display: grid; gap: 10px; padding: 12px; margin-top: 12px; border: 1px solid #51465b; border-radius: 14px; background: #2b2631; }
+    .tool-row, .palette-row, .brush-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tool-button { min-height: 36px; padding: 0 11px; border: 1px solid #655773; border-radius: 9px; color: #e9def2; background: #393141; cursor: pointer; font-size: 13px; font-weight: 800; }
+    .tool-button[aria-pressed="true"] { border-color: #c8ed75; color: #1e2417; background: #c8ed75; }
+    .palette-swatch { width: 27px; height: 27px; padding: 0; border: 2px solid rgba(255,255,255,.35); border-radius: 50%; cursor: pointer; }
+    .palette-swatch[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 2px; }
+    .drawing-toolbar label { display: flex; align-items: center; gap: 8px; color: #ddd1e8; font-size: 12px; font-weight: 700; }
+    .drawing-toolbar input[type="range"] { width: 110px; accent-color: #c8ed75; }
+    .drawing-toolbar input[type="color"] { width: 36px; height: 32px; padding: 2px; border: 1px solid #655773; border-radius: 8px; background: #393141; }
     .canvas-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-top: 12px; }
     .canvas-note { margin: 0; color: #c1b5cb; font-size: 13px; }
+    .art-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 22px; }
+    .art-stage { overflow: hidden; border: 1px solid #584c63; border-radius: 13px; background: #2b2631; }
+    .art-stage img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: contain; background: #fffdf6; }
+    .art-stage figcaption { padding: 9px 11px; color: #e7d9f3; font-size: 12px; font-weight: 800; }
     .vote-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0; }
     .vote-choice { min-height: 48px; border: 1px solid #574b62; border-radius: 12px; color: #eee5f7; background: #2b2631; cursor: pointer; font-weight: 800; }
     .vote-choice[aria-pressed="true"] { border-color: #c8a9ff; color: #fff; background: #4b3d5e; box-shadow: 0 0 0 2px rgba(200,169,255,.16); }
@@ -656,14 +673,14 @@
         </div>
 
         <section class="game-panel" id="setupPanel" aria-labelledby="setupTitle" hidden>
-          <div class="panel-header"><div><button class="back-link" type="button" data-view="catalog">← До ігор</button><p class="eyebrow">Налаштування кімнати</p><h2 id="setupTitle">Створи лобі «Зрадник»</h2><p>Гравці малюють по черзі одну лінію. Зрадник бачить тему або грає без підказки.</p></div></div>
+          <div class="panel-header"><div><button class="back-link" type="button" data-view="catalog">← До ігор</button><p class="eyebrow">Налаштування кімнати</p><h2 id="setupTitle">Створи лобі «Зрадник»</h2><p>Гравці по черзі таємно продовжують один малюнок. Зрадник бачить тему або грає без підказки.</p></div></div>
           <form id="setupForm">
             <div class="settings-grid">
               <div class="setting-card"><label for="categorySelect">Тема слів</label><select class="setting-control" id="categorySelect"><option value="random">Випадкова тема</option><option value="animals">Тварини</option><option value="food">Їжа</option><option value="objects">Речі</option><option value="places">Місця</option><option value="activities">Заняття</option></select><small>З кожної теми гра вибере випадкове слово.</small></div>
               <div class="setting-card"><label for="impostorHint">Що бачить зрадник?</label><select class="setting-control" id="impostorHint"><option value="topic">Тільки тему слова</option><option value="none">Нічого — без підказки</option></select><small>Інші гравці побачать секретне слово.</small></div>
-              <div class="setting-card"><label for="drawCycles">Кіл малювання</label><select class="setting-control" id="drawCycles"><option value="1">1 лінія на гравця</option><option value="2" selected>2 лінії на гравця</option><option value="3">3 лінії на гравця</option></select><small>Кожен малює по одній лінії за хід.</small></div>
-              <div class="setting-card"><label for="turnTime">Час на хід</label><select class="setting-control" id="turnTime"><option value="15">15 секунд</option><option value="20" selected>20 секунд</option><option value="30">30 секунд</option></select><small>Після завершення часу хід перейде далі.</small></div>
-              <div class="setting-card"><label for="maxPlayers">Максимум гравців</label><select class="setting-control" id="maxPlayers"><option value="6">6 гравців</option><option value="8" selected>8 гравців</option><option value="10">10 гравців</option></select><small>Для старту потрібно щонайменше 3 гравці.</small></div>
+              <div class="setting-card"><label for="drawCycles">Проходів малювання</label><select class="setting-control" id="drawCycles"><option value="1" selected>1 прохід</option><option value="3">3 проходи</option><option value="5">5 проходів</option></select><small>За один прохід кожен гравець малює один раз.</small></div>
+              <div class="setting-card"><label for="turnTime">Час на хід</label><select class="setting-control" id="turnTime"><option value="30" selected>30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select><small>Хід також можна передати раніше кнопкою «Готово».</small></div>
+              <div class="setting-card"><label for="maxPlayers">Максимум гравців</label><select class="setting-control" id="maxPlayers"><option value="10">10 гравців</option><option value="16">16 гравців</option><option value="24" selected>24 гравці</option><option value="32">32 гравці</option></select><small>Для старту потрібно щонайменше 3 гравці.</small></div>
             </div>
             <p class="panel-message" id="setupMessage" role="status" aria-live="polite"></p>
             <div class="panel-actions"><button class="ui-button primary" type="submit">Створити лобі</button><button class="ui-button secondary" type="button" data-view="catalog">Скасувати</button></div>
@@ -682,7 +699,7 @@
         </section>
 
         <section class="game-panel" id="gamePanel" aria-labelledby="gameTitle" hidden>
-          <div class="game-status-line"><div><p class="eyebrow">Зрадник · раунд 1</p><h3 id="gameTitle">Підготуйся до ходу</h3></div><span class="game-pill" id="gameTimer">--</span></div>
+          <div class="game-status-line"><div><p class="eyebrow" id="gameRoundLabel">Зрадник · раунд 1</p><h3 id="gameTitle">Підготуйся до ходу</h3></div><span class="game-pill" id="gameTimer">--</span></div>
           <div class="phase-pane" id="secretPhase" hidden>
             <div class="secret-card" id="secretCard"><p class="secret-label">Твоя таємна роль</p><strong id="secretMain">Завантажуємо картку…</strong><p id="secretDetail"></p></div>
             <p class="canvas-note">Запам’ятай підказку, щоб інші не побачили її, а тоді натисни кнопку.</p>
@@ -691,20 +708,26 @@
           <div class="phase-pane" id="drawingPhase" hidden>
             <div class="secret-card" id="privatePrompt"><p class="secret-label">Твоя підказка</p><strong id="privatePromptText">—</strong><p id="privatePromptDetail"></p></div>
             <div class="game-status-line"><h3 id="turnTitle">Хід гравця</h3><span class="game-pill" id="roundProgress"></span></div>
-            <div class="canvas-wrap"><canvas id="drawCanvas" aria-label="Спільне полотно для малювання"></canvas></div>
-            <div class="canvas-tools"><p class="canvas-note" id="canvasHint">Малюй одну безперервну лінію, а потім передай хід.</p><button class="ui-button primary" id="submitStrokeButton" type="button" disabled>Передати хід</button></div>
+            <div class="canvas-wrap"><canvas id="drawCanvas" aria-label="Полотно для малювання"></canvas><div class="canvas-wait" id="canvasWait" hidden><strong>Малює інший гравець</strong><span>Полотно буде видно після голосування.</span></div></div>
+            <div class="drawing-toolbar" id="drawingToolbar" hidden>
+              <div class="tool-row" role="group" aria-label="Інструмент малювання"><button class="tool-button" type="button" data-tool="brush" aria-pressed="true">Пензель</button><button class="tool-button" type="button" data-tool="rect" aria-pressed="false">Квадрат</button><button class="tool-button" type="button" data-tool="fill" aria-pressed="false">Заливка</button><button class="tool-button" type="button" data-tool="eyedropper" aria-pressed="false">Піпетка</button><button class="tool-button" type="button" data-tool="eraser" aria-pressed="false">Гумка</button></div>
+              <div class="palette-row" aria-label="Палітра кольорів"><button class="palette-swatch" type="button" data-color="#222222" style="background:#222222" aria-label="Чорний" aria-pressed="true"></button><button class="palette-swatch" type="button" data-color="#ef476f" style="background:#ef476f" aria-label="Рожевий" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#ff9f1c" style="background:#ff9f1c" aria-label="Помаранчевий" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#ffd166" style="background:#ffd166" aria-label="Жовтий" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#06d6a0" style="background:#06d6a0" aria-label="Зелений" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#118ab2" style="background:#118ab2" aria-label="Синій" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#6c4ab6" style="background:#6c4ab6" aria-label="Фіолетовий" aria-pressed="false"></button><button class="palette-swatch" type="button" data-color="#ffffff" style="background:#ffffff" aria-label="Білий" aria-pressed="false"></button><label>Свій колір <input id="drawColor" type="color" value="#222222" aria-label="Обрати колір"></label></div>
+              <div class="brush-row"><label>Товщина <input id="brushSize" type="range" min="2" max="36" value="6"><span id="brushSizeLabel">6</span></label><label>Прозорість <input id="brushOpacity" type="range" min="10" max="100" value="100"><span id="brushOpacityLabel">100%</span></label></div>
+            </div>
+            <div class="canvas-tools"><p class="canvas-note" id="canvasHint">Коли твоя черга, продовж малюнок і натисни «Готово».</p><button class="ui-button primary" id="submitStrokeButton" type="button" disabled>Готово · передати хід</button></div>
           </div>
           <div class="phase-pane" id="votePhase" hidden>
-            <p class="canvas-note">Обговоріть малюнок із друзями й виберіть, кого вигнати з раунду.</p>
+            <p class="canvas-note">Ось як малюнок змінювався після кожного ходу. Обговоріть його, проголосуйте за зрадника або пропустіть голосування.</p>
+            <div class="art-gallery" id="artGallery" aria-label="Етапи малюнка"></div>
             <div class="vote-list" id="voteList"></div>
             <p class="panel-message" id="voteMessage" role="status" aria-live="polite"></p>
-            <div class="panel-actions"><button class="ui-button primary" id="submitVoteButton" type="button" disabled>Вигнати гравця</button></div>
+            <div class="panel-actions"><button class="ui-button primary" id="submitVoteButton" type="button" disabled>Віддати голос</button><button class="ui-button secondary" id="skipVoteButton" type="button">Пропустити голосування</button></div>
           </div>
           <div class="phase-pane" id="resultPhase" hidden>
             <div class="winner-banner" id="winnerBanner"></div>
             <div class="vote-result" id="voteResultList"></div>
             <div class="secret-card"><p class="secret-label">Слово раунду</p><strong id="revealedWord"></strong><p id="revealedRole"></p></div>
-            <div class="panel-actions"><button class="ui-button primary" id="playAgainButton" type="button">Повернутися до лобі</button></div>
+            <div class="panel-actions"><button class="ui-button primary" id="nextRoundButton" type="button">Наступне коло</button><button class="ui-button secondary" id="playAgainButton" type="button">Повернутися до лобі</button></div>
           </div>
         </section>
         <p class="footer-note">Thugan Games · Грай у своєму темпі</p>
