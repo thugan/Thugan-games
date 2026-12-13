@@ -71,8 +71,36 @@
     .lobby-view { min-height: 100vh; padding: 26px 0 70px; }
     .topbar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
     .user-controls { display: flex; align-items: center; gap: 14px; }
-    .user-chip { display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #d9d7cf; font-size: 13px; font-weight: 700; }
-    .avatar { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 50%; color: #171912; background: var(--lime); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .user-chip { display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px 6px 7px; border: 1px solid var(--line); border-radius: 999px; color: #d9d7cf; background: transparent; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
+    .user-chip:hover { border-color: rgba(244, 241, 233, .32); }
+    .avatar { display: grid; width: 34px; height: 34px; flex: 0 0 auto; overflow: hidden; place-items: center; border-radius: 50%; color: #171912; background: var(--lime); font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    .avatar img { width: 32px; height: 32px; object-fit: contain; }
+    .profile-dialog { width: min(680px, calc(100% - 24px)); max-height: calc(100vh - 28px); overflow: auto; padding: 0; border: 1px solid rgba(244, 241, 233, .16); border-radius: 24px; color: var(--ink); background: #191a16; box-shadow: 0 26px 90px #0009; }
+    .profile-dialog::backdrop { background: rgba(5, 6, 5, .78); backdrop-filter: blur(5px); }
+    .profile-content { padding: clamp(22px, 5vw, 34px); }
+    .profile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+    .profile-top h2 { margin: 0 0 8px; font: 900 clamp(26px, 5vw, 34px)/1.05 var(--display); letter-spacing: -.045em; }
+    .profile-copy { max-width: 530px; margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .profile-storage-note { display: block; margin: -11px 0 18px; color: #88877e; font-size: 11px; line-height: 1.45; }
+    .profile-close { width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 11px; color: var(--ink); background: #24251f; cursor: pointer; font-size: 20px; }
+    .chumovoy-link-card { display: flex; align-items: center; gap: 14px; padding: 15px; margin: 0 0 17px; border: 1px solid rgba(199, 243, 107, .23); border-radius: 15px; background: linear-gradient(120deg, rgba(199, 243, 107, .08), rgba(169, 140, 255, .07)); }
+    .chumovoy-link-copy { min-width: 0; flex: 1; }
+    .chumovoy-link-copy h3 { margin: 0 0 5px; font: 800 15px var(--display); }
+    .chumovoy-link-copy p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .profile-actions .ui-button { min-height: 40px; white-space: nowrap; }
+    .skins-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 11px; }
+    .skins-heading h3 { margin: 0; font: 800 16px var(--display); }
+    .skin-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+    .skin-card { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 13px; background: #20211d; text-align: center; }
+    .skin-card.is-selected { border-color: var(--lime); box-shadow: inset 0 0 0 1px rgba(199, 243, 107, .3); }
+    .skin-card.is-locked { opacity: .47; }
+    .skin-card img { display: block; width: 100%; height: 92px; margin: 0 auto 6px; object-fit: contain; }
+    .skin-card strong { display: block; min-height: 31px; font-size: 11px; line-height: 1.3; }
+    .skin-card .ui-button { width: 100%; min-height: 34px; padding: 5px 7px; margin-top: 7px; font-size: 11px; }
+    .skin-status { min-height: 22px; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .skin-status[data-state="error"] { color: #ff9a7a; }
+    .skin-status[data-state="success"] { color: var(--lime); }
     .logout-button { min-height: 39px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; }
     .logout-button:hover { border-color: rgba(244, 241, 233, .3); color: var(--ink); }
     .lobby-hero { position: relative; display: flex; min-height: 290px; align-items: flex-end; overflow: hidden; padding: clamp(30px, 6vw, 62px); margin: 35px 0 58px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 26px; background: linear-gradient(90deg, rgba(18, 19, 16, .97) 0%, rgba(18, 19, 16, .78) 46%, rgba(18, 19, 16, .12) 100%), radial-gradient(ellipse at 80% 48%, rgba(169, 140, 255, .56), transparent 31%), radial-gradient(ellipse at 70% 100%, rgba(199, 243, 107, .28), transparent 35%), #24251f; }
@@ -117,7 +145,7 @@
       .story-copy { font-size: 15px; } .orbit-art { top: 11%; right: -14%; width: 220px; }
       .auth-card { padding: 24px 21px; border-radius: 19px; }
       .topbar { gap: 12px; } .brand-mark { width: 38px; height: 38px; } .brand-name { font-size: 15px; }
-      .user-controls { gap: 8px; } .user-chip { max-width: 126px; overflow: hidden; padding: 6px 8px; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+      .user-controls { gap: 8px; } .user-chip { max-width: 150px; overflow: hidden; padding: 5px 8px 5px 5px; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
       .logout-button { padding: 0 10px; font-size: 12px; }
       .lobby-hero { min-height: 280px; align-items: flex-end; padding: 26px 23px; margin: 25px 0 44px; }
       .lobby-hero::before { top: -35px; right: -22%; width: 270px; height: 270px; }
@@ -529,6 +557,11 @@
       .room-code-box { align-items: flex-start; flex-direction: column; }
       .game-status-line { align-items: flex-start; flex-direction: column; }
       #drawCanvas { height: 62vw; min-height: 220px; }
+      .chumovoy-link-card { align-items: flex-start; flex-wrap: wrap; }
+      .profile-actions { width: 100%; }
+      .profile-actions .ui-button { flex: 1; }
+      .skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .skin-card img { height: 112px; }
     }
   </style>
 </head>
@@ -582,8 +615,22 @@
             <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M6 7h8v7h7V7h5v18h-8v-7h-7v7H6V7Z" fill="currentColor"/><path d="M21 14h5v11h-5V14Z" fill="#10110f"/></svg></span>
             <span class="brand-copy"><span class="brand-name">THUGAN</span><span class="brand-kicker">GAMES</span></span>
           </a>
-          <div class="user-controls"><span class="user-chip"><span class="avatar" id="avatar">T</span><span id="displayName">Гравець</span></span><button class="logout-button" id="logoutButton" type="button">Вийти</button></div>
+          <div class="user-controls"><button class="user-chip" id="openProfileButton" type="button" aria-label="Відкрити профіль та обрати аватар"><span class="avatar" id="avatar" aria-hidden="true">T</span><span id="displayName">Гравець</span></button><button class="logout-button" id="logoutButton" type="button">Вийти</button></div>
         </header>
+        <dialog class="profile-dialog" id="profileDialog" aria-labelledby="profileTitle">
+          <div class="profile-content">
+            <div class="profile-top"><div><p class="eyebrow">Твій профіль</p><h2 id="profileTitle">Аватар із Чумовой X</h2></div><button class="profile-close" id="closeProfileButton" type="button" aria-label="Закрити">×</button></div>
+            <p class="profile-copy">Увійди або зареєструйся в Чумовой X, потім повернись сюди й онови скіни. Тут з’являться герої, відкриті у твоєму прогресі.</p>
+            <small class="profile-storage-note">Прогрес героїв зараз зберігається в браузері, не в акаунті на сервері. Для підключення відкрий обидва сайти на thugan.github.io в одному браузері.</small>
+            <div class="chumovoy-link-card">
+              <div class="chumovoy-link-copy"><h3>Чумовой акаунт</h3><p id="chumovoyAccountStatus">Відкрий Чумовой X у цьому браузері та увійди у свій акаунт.</p></div>
+              <div class="profile-actions"><a class="ui-button secondary" id="chumovoyAccountLink" href="https://thugan.github.io/chumovoy-simulator/" target="_blank" rel="noopener noreferrer">Чумовой акаунт ↗</a><button class="ui-button primary" id="refreshChumovoySkins" type="button">Оновити скіни</button></div>
+            </div>
+            <div class="skins-heading"><h3>Скіни для аватара</h3><span class="slots-label" id="skinCount">—</span></div>
+            <div class="skin-grid" id="skinGrid" aria-live="polite"></div>
+            <p class="skin-status" id="skinStatus" role="status" aria-live="polite"></p>
+          </div>
+        </dialog>
         <div class="catalog-screen" id="catalogScreen">
           <section class="join-strip" aria-labelledby="joinHeading">
             <div><p class="eyebrow">Є код від друзів?</p><h2 id="joinHeading">Приєднайся до лобі</h2><p>Введи код кімнати, щоб зайти в гру.</p></div>
@@ -712,6 +759,7 @@
         lobbyView.hidden = false;
         document.getElementById("displayName").textContent = username;
         document.getElementById("avatar").textContent = Array.from(username)[0] || "T";
+        window.dispatchEvent(new Event("thugan-auth-changed"));
       }
       function showAuth() {
         lobbyView.hidden = true;
@@ -801,6 +849,8 @@
       if (activeUsername && readAccounts()[activeUsername.toLocaleLowerCase()]) showLobby(activeUsername);
     })();
   </script>
+  <script src="assets/chumovoy-skins.js"></script>
+  <script src="assets/chumovoy-avatar.js"></script>
   <script src="assets/game.js"></script>
 </body>
 </html>
